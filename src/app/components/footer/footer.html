@@ -1,0 +1,127 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <!-- Column 1: Brand Info -->
+    <div class="footer-col brand-col">
+      <div class="footer-logo">
+        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2Z"/>
+          <path d="M12 22c0-5.5-4.5-10-10-10"/>
+          <path d="M12 2c0 5.5 4.5 10 10 10"/>
+          <path d="M7.5 10.5c.8-1.2 2-2 3.5-2s2.7.8 3.5 2"/>
+        </svg>
+        <span>Ri Organic</span>
+      </div>
+      <p class="brand-desc">
+        Formulating high-performance skincare, haircare, and wellness products with 100% certified organic botanicals. Pure ingredients, real results.
+      </p>
+      
+      <!-- Certifications Badge List -->
+      <div class="certifications-list">
+        <span class="cert-item" title="USDA Organic Certified">USDA Organic</span>
+        <span class="cert-item" title="Leaping Bunny Cruelty-Free">Cruelty-Free</span>
+        <span class="cert-item" title="100% Vegan Ingredients">Vegan</span>
+      </div>
+    </div>
+
+    <!-- Column 2: Categories -->
+    <div class="footer-col">
+      <h4 class="footer-title">Shop Collections</h4>
+      <ul class="footer-links">
+        <li><a [routerLink]="['/shop']" [queryParams]="{category: 'skincare'}">Skincare Care</a></li>
+        <li><a [routerLink]="['/shop']" [queryParams]="{category: 'haircare'}">Nourishing Haircare</a></li>
+        <li><a [routerLink]="['/shop']" [queryParams]="{category: 'bodycare'}">Body & Bath Care</a></li>
+        <li><a [routerLink]="['/shop']" [queryParams]="{category: 'wellness'}">Aromatherapy & Wellness</a></li>
+        <li><a [routerLink]="['/shop']" [queryParams]="{category: 'makeup'}">Clean Minerals Makeup</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Quick Links -->
+    <div class="footer-col">
+      <h4 class="footer-title">Company Info</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/about">Our Organic Story</a></li>
+        <li><a routerLink="/about" fragment="library">Ingredients Library</a></li>
+        <li><a routerLink="/contact">Contact Support</a></li>
+        <li><a routerLink="/contact" fragment="faq">Frequently Asked FAQs</a></li>
+        <li><a routerLink="/shop">New Seasonal Arrivals</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 4: Newsletter & Socials -->
+    <div class="footer-col newsletter-col">
+      <h4 class="footer-title">Join The Club</h4>
+      <p class="newsletter-sub text-muted">Subscribe to receive 15% off your first purchase, seasonal recipes, and exclusive botanical insights.</p>
+      
+      @if (isSubscribed()) {
+        <div class="subscribe-success animate-fade-in-up">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Welcome! Your 15% discount code is on its way.</span>
+        </div>
+      } @else {
+        <form class="footer-form" (submit)="handleSubscribe($event)">
+          <div class="form-input-wrapper">
+            <input 
+              type="email" 
+              name="email" 
+              class="footer-input" 
+              placeholder="Your email address" 
+              [ngModel]="emailInput()" 
+              (ngModelChange)="emailInput.set($event)"
+              aria-label="Newsletter email input"
+            />
+            <button type="submit" class="footer-submit" aria-label="Subscribe to newsletter">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+          @if (errorMessage()) {
+            <span class="footer-error">{{ errorMessage() }}</span>
+          }
+        </form>
+      }
+
+      <!-- Social Links -->
+      <div class="footer-socials">
+        <!-- Instagram -->
+        <a href="https://instagram.com" target="_blank" rel="noopener" class="social-icon-link" aria-label="Instagram Profile">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+        <!-- Facebook -->
+        <a href="https://facebook.com" target="_blank" rel="noopener" class="social-icon-link" aria-label="Facebook Page">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+          </svg>
+        </a>
+        <!-- Pinterest -->
+        <a href="https://pinterest.com" target="_blank" rel="noopener" class="social-icon-link" aria-label="Pinterest Boards">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="2" x2="22" y2="6"></line>
+            <path d="M22 22v-4a5 5 0 0 0-10 0v4"></path>
+            <path d="M14 18a4 4 0 0 0-8 0v4"></path>
+            <circle cx="6" cy="6" r="4"></circle>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Sub Footer / Copyright -->
+  <div class="sub-footer">
+    <div class="container sub-footer-content">
+      <p>&copy; 2026 Ri Organic Cosmetics Co. All Rights Reserved. Crafted with care.</p>
+      <div class="sub-links">
+        <a routerLink="/">Terms of Service</a>
+        <a routerLink="/">Privacy Policy</a>
+        <a routerLink="/">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>

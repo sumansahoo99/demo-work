@@ -1,0 +1,287 @@
+<section class="shop-header-section">
+  <div class="container text-center">
+    <span class="section-subtitle">Botanical Apothecary</span>
+    <h1>Our Organic Formulations</h1>
+    <p class="lead-desc text-muted">Discover 50 premium creations made with raw botanical essences and zero chemical compromises.</p>
+  </div>
+</section>
+
+<div class="shop-main-layout container">
+  <!-- Sidebar Filters (Desktop viewport) -->
+  <aside class="shop-sidebar-filters">
+    <!-- Search Group -->
+    <div class="filter-group">
+      <h4 class="filter-title">Search Products</h4>
+      <div class="search-input-wrapper">
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="Search name or ingredient..." 
+          [ngModel]="searchQuery()" 
+          (ngModelChange)="searchQuery.set($event)"
+          aria-label="Search inputs"
+        />
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Category Group -->
+    <div class="filter-group">
+      <h4 class="filter-title">Category</h4>
+      <div class="category-links-stack">
+        <button [class.active]="activeCategory() === 'all'" (click)="setCategory('all')">All Collections (50)</button>
+        <button [class.active]="activeCategory() === 'skincare'" (click)="setCategory('skincare')">Skincare Care (12)</button>
+        <button [class.active]="activeCategory() === 'haircare'" (click)="setCategory('haircare')">Nourishing Haircare (10)</button>
+        <button [class.active]="activeCategory() === 'bodycare'" (click)="setCategory('bodycare')">Body & Bath Care (10)</button>
+        <button [class.active]="activeCategory() === 'wellness'" (click)="setCategory('wellness')">Aromatherapy & Wellness (9)</button>
+        <button [class.active]="activeCategory() === 'makeup'" (click)="setCategory('makeup')">Clean Minerals Makeup (9)</button>
+      </div>
+    </div>
+
+    <!-- Suitability Group -->
+    <div class="filter-group">
+      <h4 class="filter-title">Skin / Hair Suitability</h4>
+      <div class="custom-select-wrapper">
+        <select 
+          class="form-control" 
+          [ngModel]="selectedSkinType()" 
+          (ngModelChange)="selectedSkinType.set($event)"
+          aria-label="Select skin suitability"
+        >
+          <option value="all">All Types</option>
+          <option value="dry">Dry / Dehydrated</option>
+          <option value="oily">Oily / Combination</option>
+          <option value="sensitive">Sensitive Skin</option>
+          <option value="mature">Mature / Aging</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Price Range Filter -->
+    <div class="filter-group">
+      <h4 class="filter-title">Max Price</h4>
+      <div class="price-slider-wrapper">
+        <input 
+          type="range" 
+          min="10" 
+          max="50" 
+          step="2" 
+          class="price-slider" 
+          [ngModel]="maxPrice()" 
+          (ngModelChange)="maxPrice.set($event)"
+          aria-label="Price range slider"
+        />
+        <div class="slider-labels">
+          <span>$10</span>
+          <span class="active-val">Up to ${{ maxPrice() }}</span>
+          <span>$50</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Star Rating Filter -->
+    <div class="filter-group">
+      <h4 class="filter-title">Minimum Rating</h4>
+      <div class="rating-filter-stack">
+        <label class="radio-label">
+          <input type="radio" name="ratingFilter" value="0" [ngModel]="minRating()" (click)="minRating.set(0)"/>
+          <span>Show All Ratings</span>
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="ratingFilter" value="4.8" [ngModel]="minRating()" (click)="minRating.set(4.8)"/>
+          <span>4.8 &amp; Up Stars</span>
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="ratingFilter" value="4.6" [ngModel]="minRating()" (click)="minRating.set(4.6)"/>
+          <span>4.6 &amp; Up Stars</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Reset Button -->
+    <button class="btn btn-secondary btn-reset" (click)="resetFilters()">Reset All Filters</button>
+  </aside>
+
+  <!-- Product Grid Panel -->
+  <main class="shop-grid-panel">
+    <!-- Top toolbar controls -->
+    <div class="shop-toolbar">
+      <div class="results-count">
+        Showing <strong>{{ filteredProducts().length }}</strong> formulations
+      </div>
+      
+      <div class="toolbar-actions">
+        <!-- Mobile Toggle Filter button -->
+        <button class="btn-mobile-filters" (click)="toggleMobileFilters()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          <span>Filters</span>
+        </button>
+
+        <!-- Sorting dropdown -->
+        <div class="sort-dropdown-wrapper">
+          <label class="form-label" for="sortSelect">Sort By:</label>
+          <select 
+            id="sortSelect"
+            class="form-control sort-select" 
+            [ngModel]="sortBy()" 
+            (ngModelChange)="sortBy.set($event)"
+          >
+            <option value="popularity">Most Popular</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    @if (filteredProducts().length === 0) {
+      <div class="no-results-state animate-fade-in-up">
+        <svg class="no-results-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <h3>No Formulations Match</h3>
+        <p>Try loosening your search query, price ranges, or categories.</p>
+        <button class="btn btn-primary" (click)="resetFilters()">Clear All Filters</button>
+      </div>
+    } @else {
+      <div class="shop-products-grid">
+        @for (prod of filteredProducts(); track prod.id) {
+          <div class="product-card" (click)="navigateToProduct(prod.id)">
+            @if (prod.isBestseller) {
+              <span class="badge badge-bestseller">Best Seller</span>
+            } @else if (prod.isNew) {
+              <span class="badge badge-new">New</span>
+            }
+            
+            <div class="product-card-image">
+              <app-product-illustration 
+                [colorHex]="prod.colorHex" 
+                [iconType]="prod.iconType" 
+                size="md"
+              />
+            </div>
+
+            <div class="product-card-info">
+              <span class="product-card-category">{{ prod.category }}</span>
+              <h3 class="product-card-title">{{ prod.name }}</h3>
+              
+              <div class="product-card-rating">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                  </svg>
+                }
+                <span>({{ prod.reviewsCount }})</span>
+              </div>
+
+              <div class="product-card-footer">
+                <span class="product-card-price">${{ prod.price }}</span>
+                <button class="product-card-add-btn" (click)="addToCart(prod, $event)" aria-label="Quick Add to Cart">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>
+
+<!-- Mobile Filter Drawer Backdrop -->
+<div class="drawer-backdrop" [class.active]="mobileFiltersOpen()" (click)="toggleMobileFilters()"></div>
+
+<!-- Mobile Filter Drawer Panel -->
+<div class="mobile-filters-drawer" [class.open]="mobileFiltersOpen()">
+  <div class="drawer-header">
+    <h3 class="drawer-title">Filter Products</h3>
+    <button class="drawer-close-btn" (click)="toggleMobileFilters()" aria-label="Close filters">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+  
+  <div class="drawer-body">
+    <!-- Search -->
+    <div class="filter-group">
+      <h4 class="filter-title">Search</h4>
+      <input 
+        type="text" 
+        class="form-control" 
+        placeholder="Search name or ingredient..." 
+        [ngModel]="searchQuery()" 
+        (ngModelChange)="searchQuery.set($event)"
+        aria-label="Mobile Search inputs"
+      />
+    </div>
+
+    <!-- Category -->
+    <div class="filter-group">
+      <h4 class="filter-title">Category</h4>
+      <div class="category-links-stack">
+        <button [class.active]="activeCategory() === 'all'" (click)="setCategory('all'); toggleMobileFilters()">All Collections (50)</button>
+        <button [class.active]="activeCategory() === 'skincare'" (click)="setCategory('skincare'); toggleMobileFilters()">Skincare Care (12)</button>
+        <button [class.active]="activeCategory() === 'haircare'" (click)="setCategory('haircare'); toggleMobileFilters()">Nourishing Haircare (10)</button>
+        <button [class.active]="activeCategory() === 'bodycare'" (click)="setCategory('bodycare'); toggleMobileFilters()">Body & Bath Care (10)</button>
+        <button [class.active]="activeCategory() === 'wellness'" (click)="setCategory('wellness'); toggleMobileFilters()">Aromatherapy & Wellness (9)</button>
+        <button [class.active]="activeCategory() === 'makeup'" (click)="setCategory('makeup'); toggleMobileFilters()">Clean Minerals Makeup (9)</button>
+      </div>
+    </div>
+
+    <!-- Suitability -->
+    <div class="filter-group">
+      <h4 class="filter-title">Suitability</h4>
+      <select 
+        class="form-control" 
+        [ngModel]="selectedSkinType()" 
+        (ngModelChange)="selectedSkinType.set($event)"
+        aria-label="Mobile select skin suitability"
+      >
+        <option value="all">All Types</option>
+        <option value="dry">Dry / Dehydrated</option>
+        <option value="oily">Oily / Combination</option>
+        <option value="sensitive">Sensitive Skin</option>
+        <option value="mature">Mature / Aging</option>
+      </select>
+    </div>
+
+    <!-- Price -->
+    <div class="filter-group">
+      <h4 class="filter-title">Max Price</h4>
+      <input 
+        type="range" 
+        min="10" 
+        max="50" 
+        step="2" 
+        class="price-slider" 
+        [ngModel]="maxPrice()" 
+        (ngModelChange)="maxPrice.set($event)"
+        aria-label="Mobile Price range slider"
+      />
+      <div class="slider-labels">
+        <span>$10</span>
+        <span class="active-val">${{ maxPrice() }}</span>
+        <span>$50</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-footer">
+    <button class="btn btn-primary" (click)="toggleMobileFilters()">Apply Filters</button>
+    <button class="btn btn-secondary" (click)="resetFilters(); toggleMobileFilters()">Reset All</button>
+  </div>
+</div>
